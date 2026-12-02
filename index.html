@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operación Commando | Aventura Gráfica y Videojuego Arcade en p5.js</title>
+
+    <!-- Bootstrap 5.3 CSS (Framework requerido) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Tipografías Google Fonts: Arcade Pixel + Lectura Técnica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-tactico: #0d120e;
+            --bg-panel: #161f18;
+            --verde-militar: #2d4732;
+            --verde-fosforo: #52ff77;
+            --naranja-arcade: #ff8c24;
+            --borde-pixel: #3b5941;
+        }
+
+        body {
+            background-color: var(--bg-tactico);
+            color: #e6ede8;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-image: radial-gradient(rgba(82, 255, 119, 0.06) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .font-arcade {
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
+        }
+
+        /* Navbar temática */
+        .navbar-arcade {
+            background-color: rgba(13, 18, 14, 0.95);
+            border-bottom: 3px solid var(--naranja-arcade);
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar-brand {
+            color: var(--naranja-arcade) !important;
+            font-size: 0.95rem;
+        }
+
+        .nav-link {
+            color: #cfe0d3 !important;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--verde-fosforo) !important;
+        }
+
+        /* Hero Banner estilo máquina recreativa */
+        .hero-section {
+            padding: 7rem 0 5rem 0;
+            background: linear-gradient(180deg, rgba(22, 31, 24, 0.92) 0%, rgba(13, 18, 14, 0.98) 100%);
+            border-bottom: 2px solid var(--borde-pixel);
+        }
+
+        .badge-arcade {
+            background-color: var(--verde-militar);
+            color: var(--verde-fosforo);
+            border: 1px solid var(--verde-fosforo);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .titulo-principal {
+            color: #ffffff;
+            text-shadow: 3px 3px 0px #000000, 0 0 18px rgba(255, 140, 36, 0.45);
+        }
+
+        /* Tarjetas y contenedores */
+        .card-tactica {
+            background-color: var(--bg-panel);
+            border: 2px solid var(--borde-pixel);
+            border-radius: 4px;
+            box-shadow: 6px 6px 0px #060806;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card-tactica:hover {
+            border-color: var(--naranja-arcade);
+            transform: translateY(-3px);
+        }
+
+        .foto-perfil {
+            width: 88px;
+            height: 88px;
+            object-fit: cover;
+            image-rendering: pixelated;
+            border: 2px solid var(--verde-fosforo);
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Botones estilo arcade */
+        .btn-arcade {
+            background-color: var(--naranja-arcade);
+            color: #0d120e;
+            font-weight: 700;
+            border: 2px solid #ffb36b;
+            border-radius: 2px;
+            box-shadow: 4px 4px 0px #000000;
+            transition: all 0.15s ease;
+        }
+
+        .btn-arcade:hover {
+            background-color: #ffa149;
+            color: #000000;
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        .btn-outline-fosforo {
+            color: var(--verde-fosforo);
+            border: 2px solid var(--verde-fosforo);
+            border-radius: 2px;
+            font-weight: 600;
+        }
+
+        .btn-outline-fosforo:hover {
+            background-color: var(--verde-fosforo);
+            color: #0d120e;
+        }
+
+        /* Pestañas del proceso */
+        .nav-pills .nav-link {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--borde-pixel);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 2px;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--naranja-arcade);
+            color: #0d120e !important;
+            border-color: var(--naranja-arcade);
+        }
+
+        .code-tag {
+            background-color: #090d0a;
+            color: var(--verde-fosforo);
+            padding: 0.15rem 0.45rem;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 1px solid #243828;
+        }
+
+        /* Marco de pantalla CRT para el juego */
+        .crt-frame {
+            border: 4px solid #2c382e;
+            background-color: #000000;
+            box-shadow: inset 0 0 25px rgba(82, 255, 119, 0.15), 0 0 20px rgba(0, 0, 0, 0.8);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        footer {
+            background-color: #080b09;
+            border-top: 2px solid var(--borde-pixel);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-arcade fixed-top">
+        <div class="container">
+            <a class="navbar-brand font-arcade" href="#inicio">
+                <i class="bi bi-controller me-2"></i>COMMANDO 85
+            </a>
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuNavegacion" aria-controls="menuNavegacion" aria-expanded="false"
+                aria-label="Alternar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuNavegacion">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#inicio">Temática</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#proceso">Proceso de Producción</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#jugar">Aplicaciones p5.js</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#equipo">Créditos y Equipo</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header id="inicio" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="badge badge-arcade font-arcade px-3 py-2 mb-3">
+                        INSERT COIN • TP FINAL PARTE 3
+                    </span>
+                    <h1 class="font-arcade titulo-principal fs-2 mb-4">
+                        OPERACIÓN COMMANDO: DEL RELATO INTERACTIVO AL ARCADE
+                    </h1>
+                    <p class="lead text-light mb-4">
+                        Un proyecto multimedia inspirado en el clásico juego arcade <strong>Commando (1985)</strong>.
+                        Explora
+                        donde explicamos la evolución a través desde una aventura gráfica con decisiones ramificadas
+                        con diferentes finales hasta un videojuego de acción
+                        estructurado mediante
+                        Programación Orientada a Objetos en donde explicamos como fue el proceso
+                        que nos llevó a cabo junto con mi compañero a resolver distintas dificultades a través de la
+                        programación
+                        para darle vida al juego.
+                        <img src="imagen/Presentacion1.jpg" alt="Imagen del proyecto" class="img-fluid">
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#jugar" class="btn btn-arcade px-4 py-3 font-arcade fs-6">
+                            <i class="bi bi-play-fill me-1"></i> JUGAR AHORA
+                        </a>
+                        <a href="#proceso" class="btn btn-outline-fosforo px-4 py-3">
+                            <i class="bi bi-code-slash me-1"></i> Ver Desarrollo Técnico
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card card-tactica p-4">
+                        <h2 class="font-arcade fs-6 text-warning mb-3">
+                            <i class="bi bi-cpu me-2"></i>FICHA DE MISIÓN
+                        </h2>
+                        <ul class="list-group list-group-flush bg-transparent">
+                            <li
+                                class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+                                <span>Video Juego:</span>
+                                <strong class="text-warning">Commando (Capcom, 1985)</strong>
+                            </li>
+                            <li
+                                class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+                                <span>Protagonista:</span>
+                                <strong>Super Jones</strong>
+                            </li>
+                            <li
+                                class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+                                <span>Resolución del juego:</span>
+                                <span class="code-tag">800 x 450 px / 640 x 480 px</span>
+                            </li>
+                            <li
+                                class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+                                <span>Motor gráfico:</span>
+                                <strong class="text-success">p5.js</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="proceso" class="py-5">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="badge badge-arcade font-arcade px-3 py-2 mb-3">DESARROLLO</span>
+                    <h2 class="font-arcade fs-3 mb-3">Proceso de Producción</h2>
+                    <p class="text-secondary mx-auto" style="max-width: 760px;">
+                        El proyecto fue evolucionando desde una narrativa interactiva hasta una experiencia arcade
+                        completa,
+                        incorporando programación estructurada y Programación Orientada a Objetos.
+                    </p>
+                </div>
+
+                <ul class="nav nav-pills mb-4" id="procesoPestanas" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="etapa1-tab" data-bs-toggle="pill" data-bs-target="#etapa1"
+                            type="button" role="tab" aria-controls="etapa1" aria-selected="true">Aventura
+                            gráfica</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="etapa2-tab" data-bs-toggle="pill" data-bs-target="#etapa2"
+                            type="button" role="tab" aria-controls="etapa2" aria-selected="false">Videojuego
+                            arcade</button>
+                    </li>
+                
+                </ul>
+
+                <div class="tab-content" id="procesoContenido">
+                    <article class="tab-pane fade show active" id="etapa1" role="tabpanel" aria-labelledby="etapa1-tab">
+                        <div class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-5 text-warning">Aventura gráfica</h3>
+                            <p>
+                                El desarrollo de tpfinalparte1 partió de la idea de construir una aventura gráfica
+                                interactiva inspirada en el clásico arcade Commando de 1985, adaptando los recursos y la
+                                lógica de animación a una estructura narrativa con múltiples finales. El lienzo se
+                                configuró a una resolución de 800x450 píxeles,
+                                manteniendo una estética acorde al género y organizando los archivos en carpetas
+                                separadas (Data para imágenes y fondos, y sonidos para el audio) junto con la
+                                modularización del código en archivos diferenciados.
+                                En la etapa de carga de recursos, se utilizaron arreglos y bucles for con .push() para
+                                incorporar de manera ordenada tanto los fondos de las escenas como los sprites de la
+                                secuencia inicial (correr, enemigos, estado de derrota y animación de fumar),
+                                asegurándose de que los                                 nombres de archivo coincidieran exactamente con los recursos.
+                                Para el audio, se integró loadSound con la librería p5.sound vinculada en el index.html,
+                                activando la reproducción en bucle a partir de la primera interacción del usuario con el
+                                clic.
+                                <img src="imagen/AventuraProce1.jpg" alt="Imagen del proyecto" class="img-fluid">
+                            </p>
+                            <span class="code-tag">tpfinalparte1</span>
+                        </div>
+                    </article>
+
+                    <article class="tab-pane fade" id="etapa2" role="tabpanel" aria-labelledby="etapa2-tab">
+                        <div class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-5 text-warning">Videojuego arcade</h3>
+                            <p>
+                                Para este proyecto desarrollé un videojuego arcade en p5.js inspirado en Commando
+                                (1985), estructurado mediante Programación Orientada a Objetos en cuatro clases
+                                principales: Juego, Personaje, Enemigo y Bala. El flujo de pantallas se gestiona con una
+                                máquina de estados (inicio, jugando, ganaste y perdiste), mientras que el rendimiento se
+                                optimizó reutilizando arreglos de enemigos y balas sin crear objetos innecesarios en
+                                cada fotograma. Además, incorporé desplazamiento vertical continuo para el fondo,
+                                detección de colisiones mediante dist(), sistema de vidas y puntuación, sonido en bucle
+                                y reinicio instantáneo de partida. Para controlar las distintas pantallas sin mezclar
+                                lógicas, se implementó una máquina de estados basada en el atributo this.estado dentro
+                                de Juego ("inicio", "jugando", "ganaste" y "perdiste"). El método dibujar() evalúa este
+                                estado en cada fotograma para mostrar la portada con instrucciones y créditos, ejecutar
+                                la partida activa o presentar las pantallas finales con el cierre, el
+                                ranking/post-créditos y la opción de reiniciar.
+                                <img src="imagen/videojuego_Arcade.jpg" alt="Imagen del proyecto" class="img-fluid">
+                            </p>
+                            <span class="code-tag">tpfinalparte2</span>
+                        </div>
+                    </article>
+
+                    <article class="tab-pane fade" id="etapa3" role="tabpanel" aria-labelledby="etapa3-tab">
+                        <div class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-5 text-warning">Sitio de presentación</h3>
+                            <p>
+                                Integración del proyecto en una página responsiva con navegación, contenido
+                                temático, presentación del desarrollo y enlaces a las aplicaciones.
+                            </p>
+                            <span class="code-tag">tpfinalparte3</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="jugar" class="py-5 border-top border-secondary">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="badge badge-arcade font-arcade px-3 py-2 mb-3">DOS ETAPAS • UNA MISIÓN</span>
+                    <h2 class="font-arcade fs-3 mb-3">Aplicaciones p5.js</h2>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <article class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-5 text-warning mb-3">
+                                <i class="bi bi-journal-richtext me-2"></i>Aventura gráfica
+                            </h3>
+                            <iframe src="tpfinalparte1/index.html" title="Aventura gráfica Operación Commando" width="100%" height="450"
+                                loading="lazy"
+                                style="border: 2px solid var(--borde-pixel); border-radius: 4px; box-shadow: 4px 4px 0px #000000;"></iframe>
+
+                            <p>Explora la historia de Super Jones y selecciona el camino que llevará a la misión.</p>
+                        </article>
+                    </div>
+                    <div class="col-lg-6">
+                        <article class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-5 text-warning mb-3">
+                                <i class="bi bi-crosshair me-2"></i>Videojuego arcade
+                            </h3>
+                            <iframe src="tpfinalparte2/index.html" title="Videojuego arcade Operación Commando" width="100%" height="400"
+                                loading="lazy"
+                                style="border: 2px solid var(--borde-pixel); border-radius: 4px; box-shadow: 4px 4px 0px #000000;"></iframe>
+                            <p>Enfrenta enemigos y supera los desafíos de la versión arcade desarrollada en p5.js.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="equipo" class="py-5 border-top border-secondary">
+            <div class="container">
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-lg-7">
+                        <article class="card card-tactica p-4 h-100">
+                            <h2 class="font-arcade fs-4 text-warning mb-3">
+                                <i class="bi bi-people-fill me-2"></i>Créditos
+                            </h2>
+                            <p class="mb-3"><strong>Comisión 4</strong></p>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="imagen/Player_1.jpg" alt="Foto de perfil de Iván Raúl Ferrín Yépez"
+                                    class="foto-perfil">
+                                <p class="mb-0"><strong>Iván Raúl Ferrín Yépez</strong><br>
+                                    Desarrollo de la aventura gráfica</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="imagen/Player_2.jpg" alt="Foto de perfil de Di Salvo Valentino"
+                                    class="foto-perfil">
+                                <p class="mb-0"><strong>Di Salvo Valentino</strong><br>
+                                    Desarrollo del videojuego arcade</p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="col-lg-5">
+                        <aside class="card card-tactica p-4 h-100">
+                            <h3 class="font-arcade fs-6 text-success mb-3">Tecnologías utilizadas</h3>
+                            <ul class="mb-0">
+                                <li>HTML5 y CSS3</li>
+                                <li>Bootstrap 5.3</li>
+                                <li>Bootstrap Icons</li>
+                                <li>Google Fonts</li>
+                                <li>p5.js</li>
+                            </ul>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-4 text-center">
+        <div class="container">
+            <p class="mb-1 text-secondary">Operación Commando — Trabajo Práctico Final</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
